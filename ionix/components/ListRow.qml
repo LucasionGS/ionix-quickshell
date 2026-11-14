@@ -122,6 +122,8 @@ Rectangle {
         Text {
             width: parent.width
             text: root.title
+            // Rows list names other devices chose (Wi-Fi networks, Bluetooth devices, phones): never rich text.
+            textFormat: Text.PlainText
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fsMd
             font.weight: root.selected ? Font.DemiBold : Font.Normal
@@ -133,6 +135,7 @@ Rectangle {
             width: parent.width
             visible: root.subtitle !== ""
             text: root.subtitle
+            textFormat: Text.PlainText
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fsXs
             color: Theme.muted

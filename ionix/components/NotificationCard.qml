@@ -137,6 +137,9 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, parent.width - age.width - closeButton.width - Theme.sp4)
                     text: root.notification.appName !== "" ? root.notification.appName : "Notification"
+                    // Plain text: the name comes from whoever posted, and with Ionix Link that can be anyone who
+                    // can message the phone. AutoText would render tags (and fetch <img> sources).
+                    textFormat: Text.PlainText
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fsXs
                     font.weight: Theme.flat ? Font.Normal : Font.DemiBold
@@ -174,6 +177,8 @@ Rectangle {
                 width: parent.width
                 visible: root.notification.summary !== ""
                 text: root.notification.summary
+                // The notification spec makes the summary plain text; only the body may carry markup.
+                textFormat: Text.PlainText
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fsMd
                 font.weight: Font.DemiBold

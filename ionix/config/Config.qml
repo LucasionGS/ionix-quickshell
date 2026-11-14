@@ -61,7 +61,7 @@ Singleton {
             modules: {
                 left: ["Launcher", "TaskViewButton", "Workspaces", "Taskbar"],
                 center: ["MediaWidget"],
-                right: ["Tray", "AudioIndicator", "NetworkIndicator", "BluetoothIndicator", "HueIndicator", "BatteryIndicator", "Clock", "NotificationBell"]
+                right: ["Tray", "AudioIndicator", "NetworkIndicator", "BluetoothIndicator", "HueIndicator", "LinkIndicator", "BatteryIndicator", "Clock", "NotificationBell"]
             },
             theme: {},
             launcher: {
@@ -125,6 +125,14 @@ Singleton {
                 bin: "ionix-project",
                 // The Projects section on the start menu's home page.
                 showInStart: true
+            },
+            link: {
+                // Ionix Link, the phone companion: the `ionix-link` daemon and
+                // CLI, which ship with Ionix. Without it on PATH the bar module,
+                // its popout and the pairing page hide themselves whatever this
+                // says. The module also stays hidden until a phone is paired.
+                enabled: true,
+                bin: "ionix-link"
             },
             taskbar: {
                 enabled: true,
@@ -463,6 +471,7 @@ Singleton {
     readonly property var start: data.start
     readonly property var workspaces: data.workspaces
     readonly property var projects: data.projects
+    readonly property var link: data.link
     readonly property var taskbar: data.taskbar
     readonly property var media: data.media
     readonly property var clock: data.clock
@@ -541,7 +550,8 @@ Singleton {
         const stands = ({
                 NetworkIndicator: ["StatusCluster", "QuickSettingsButton"],
                 BluetoothIndicator: ["StatusCluster", "QuickSettingsButton"],
-                HueIndicator: ["StatusCluster", "QuickSettingsButton"]
+                HueIndicator: ["StatusCluster", "QuickSettingsButton"],
+                LinkIndicator: ["StatusCluster", "QuickSettingsButton"]
             })[name] ?? [];
         for (const side of ["left", "center", "right"]) {
             if (!Array.isArray(m[side]))

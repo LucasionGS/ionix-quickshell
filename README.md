@@ -90,7 +90,7 @@ applied **live** — save the file and the bar restyles itself, no restart.
     "left":   ["Launcher", "Workspaces", "Taskbar"],
     "center": ["MediaWidget"],
     "right":  ["Tray", "AudioIndicator", "NetworkIndicator", "BluetoothIndicator",
-               "HueIndicator", "BatteryIndicator", "Clock", "NotificationBell"]
+               "HueIndicator", "LinkIndicator", "BatteryIndicator", "Clock", "NotificationBell"]
   },
   "theme": { "accentBright": "#a855f7" },
   "clock": { "format": "HH:mm", "dateFormat": "ddd d MMM" }
@@ -146,6 +146,13 @@ pressing its link button. The address and the credential the bridge issues are *
 here — they go to `$XDG_STATE_HOME/ionix/quickshell/hue.json` along with your pinned lights,
 because `config.json` is read-only as far as the shell is concerned. That directory is created
 mode 700, since the credential drives your lights to anyone who has it.
+
+Ionix Link (the phone companion, `ionix-link`) is in the module list too and hides itself until
+`ionix-link` is on PATH and a phone has been paired. Pair the first one from the start menu's
+settings page (Phone, then Pair) or `qs -c ionix ipc call link pair`: a dialog shows a QR code for the
+app to scan (needs `qrencode`), or the six-digit code of a phone that asks to pair without a camera, with
+Accept and Reject. Once paired, the bar shows a phone glyph with its battery, lit while connected; its
+popout rings the phone or sends it the clipboard. `link.enabled: false` hides it for good.
 
 Middle-click the bulb for all-off, scroll it for group brightness. Right-click a light in the
 list to pin it. Lights are only polled while the panel is open — with it closed the shell makes
@@ -332,6 +339,7 @@ qs -c ionix ipc call theme reload
 qs -c ionix ipc call hue toggle              # all lights on/off
 qs -c ionix ipc call hue set 40              # group brightness, percent
 qs -c ionix ipc call hue light 3 true        # one light by bridge id
+qs -c ionix ipc call link pair               # pairing dialog for a phone
 qs -c ionix ipc call projects open           # start menu on its Projects page
 qs -c ionix ipc call projects saveDialog     # …with the cursor in the save field
 qs -c ionix ipc call projects load "Ionix"   # go to it if open, else open it

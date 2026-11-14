@@ -91,6 +91,13 @@ ShellRoot {
         delegate: ShortcutsOverlay {}
     }
 
+    // The phone pairing dialog. Unmapped until Link.pairOpen.
+    Variants {
+        model: Quickshell.screens
+
+        delegate: LinkPairOverlay {}
+    }
+
     // Optional user extension, loaded as-is when the file exists.
     Loader {
         source: userProbe.loaded ? `file://${Config.userDir}/user.qml` : ""
@@ -390,6 +397,29 @@ ShellRoot {
 
         function toggle(): void {
             Shortcuts.toggle();
+        }
+    }
+
+    // Ionix Link. The pairing dialog is not tied to a bar module, which stays
+    // hidden until a phone is paired, so a bind or a terminal can start the first.
+    IpcHandler {
+        target: "link"
+
+        function pair(): void {
+            Link.openPairing();
+        }
+        function cancel(): void {
+            Link.closePairing();
+        }
+        // The open pairing link, "" when there is none; for scripts that pair
+        // a phone by pasting it.
+        function uri(): string {
+            return Link.pairUri;
+        }
+        function status(): string {
+            if (!Link.available)
+                return "unavailable";
+            return `${Link.running ? "running" : "stopped"} ${Link.connectedDevices.length}/${Link.devices.length} connected`;
         }
     }
 

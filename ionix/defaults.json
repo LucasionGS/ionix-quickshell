@@ -48,6 +48,7 @@
       "NetworkIndicator",
       "BluetoothIndicator",
       "HueIndicator",
+      "LinkIndicator",
       "BatteryIndicator",
       "Clock",
       "NotificationBell"
@@ -110,6 +111,12 @@
     "showEmpty": true,
     "showLabels": true,
     "labelMaxWidth": 120
+  },
+
+  "link": {
+    "_comment": "Ionix Link, the phone companion: `ionix-link` (ships with Ionix; without it on PATH the LinkIndicator module hides itself). The module also stays hidden until a phone has been paired, so a fresh install shows nothing; pair one from the settings page (Phone) or with `qs -c ionix ipc call link pair`. enabled:false hides it for good; bin names the CLI.",
+    "enabled": true,
+    "bin": "ionix-link"
   },
 
   "projects": {

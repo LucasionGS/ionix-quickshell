@@ -274,6 +274,32 @@ Popout {
             ]
         },
         {
+            title: "Phone",
+            available: Link.available,
+            rows: [
+                {
+                    // Not a setting: it opens the pairing dialog, which is also
+                    // reachable from the bar module's popout. The module itself
+                    // stays hidden until a phone has been paired, so this is
+                    // where the first one starts.
+                    action: "link-pair",
+                    glyph: Icons.phone,
+                    title: "Pair a phone",
+                    subtitle: Link.hasPaired ? "Add another phone, or pair this one again" : "Link your phone with Ionix Link",
+                    available: Link.available
+                },
+                {
+                    section: "link",
+                    key: "enabled",
+                    module: "LinkIndicator",
+                    glyph: Icons.phone,
+                    title: "Phone in the bar",
+                    subtitle: "Status and battery of a paired phone",
+                    available: Link.available
+                }
+            ]
+        },
+        {
             title: "Notifications",
             rows: [
                 {
@@ -2487,6 +2513,7 @@ Popout {
                     id: settingsGroup
                     required property var modelData
 
+                    visible: settingsGroup.modelData.available !== false
                     width: parent.width
                     spacing: 1
 
@@ -2521,6 +2548,8 @@ Popout {
                             // A row that names a fixed set of values draws a picker
                             // instead of a switch.
                             readonly property var choices: root.choicesOf(settingRow.modelData)
+                            // A row that does something instead of holding a value.
+                            readonly property bool isAction: (settingRow.modelData.action ?? "") !== ""
 
                             // A row for something this machine does not have.
                             visible: settingRow.modelData.available !== false
@@ -2544,6 +2573,11 @@ Popout {
                             // Clicking the row advances the setting: a switch flips,
                             // a picker steps to the next value and wraps.
                             onClicked: {
+                                if (settingRow.isAction) {
+                                    Popouts.close();
+                                    Link.openPairing();
+                                    return;
+                                }
                                 if (settingRow.locked)
                                     return;
                                 const m = settingRow.modelData;
@@ -2561,8 +2595,17 @@ Popout {
                             // collapses, rather than being swapped by a Loader, so
                             // the row always has one static trailing item to
                             // measure.
+                            TextButton {
+                                visible: settingRow.isAction
+                                width: visible ? implicitWidth : 0
+                                height: visible ? implicitHeight : 0
+                                label: "Pair"
+                                glyph: Icons.plus
+                                onClicked: settingRow.clicked()
+                            }
+
                             Switch {
-                                visible: settingRow.choices.length === 0
+                                visible: settingRow.choices.length === 0 && !settingRow.isAction
                                 width: visible ? implicitWidth : 0
                                 height: visible ? implicitHeight : 0
                                 checked: settingRow.value

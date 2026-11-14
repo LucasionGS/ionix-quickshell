@@ -194,6 +194,11 @@ Singleton {
     readonly property string bulbOff: "󰹏"
     readonly property string bulbGroup: "󱡓"
 
+    // ── Phone (Ionix Link) ──────────────────────────────────────────────────
+    // U+F011C, the codepoint bluetoothDevice() already uses for a phone and
+    // that the winix and dockix icon fonts both map, so it needs no font change.
+    readonly property string phone: "󰄜"
+
     // `ready` false covers both "not paired yet" and "credential rejected", and
     // `stale` covers "paired, but we haven't successfully read the bridge yet".
     // Both draw the plain unlit bulb rather than guessing at an on/off state.
