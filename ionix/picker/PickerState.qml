@@ -140,6 +140,9 @@ Singleton {
             name = root.givenMonitor;
         else if (root.settleLate || root.givenMonitor === "")
             name = Hyprland.focusedMonitor?.name ?? root.screens[0]?.name ?? "";
+        // A phone's monitor has no mouse to answer the dialog with.
+        if (Config.isPhoneScreen(name))
+            name = root.screens.find(s => !Config.isPhoneScreen(s))?.name ?? name;
         if (name === "")
             return;
         console.info(`[ionix-share-picker] opening on ${name} (given: "${root.givenMonitor}")`);

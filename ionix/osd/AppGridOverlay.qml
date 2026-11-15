@@ -19,7 +19,7 @@ PanelWindow {
     required property var modelData
     screen: root.modelData
 
-    readonly property bool showing: AppGrid.active && Hyprland.focusedMonitor?.name === root.modelData.name
+    readonly property bool showing: AppGrid.active && Compositor.focusedDesktopName === root.modelData.name
 
     property string query: ""
     property int page: 0

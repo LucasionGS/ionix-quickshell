@@ -101,7 +101,8 @@ Singleton {
     // predictable rather than IPC discovery order.
     function buildWindows() {
         const only = Config.windowSwitcher.currentWorkspaceOnly;
-        const ws = Hyprland.focusedWorkspace;
+        // The workspace in view on the ordinary screen, not a phone's that a touch focused.
+        const ws = Compositor.focusedDesktopMonitor?.activeWorkspace;
         const candidates = Hyprland.toplevels.values.filter(t => {
             // Only windows the foreign-toplevel protocol can act on. Helper
             // surfaces (Steam menus, Electron tray shells and the like) appear
@@ -147,9 +148,9 @@ Singleton {
         root.restoreAddress = Hyprland.activeToplevel?.address ?? "";
         root.windows = wins;
         root.selection = 0;
-        // Same startup-race fallback as NotificationToasts: Hyprland may not
-        // have reported a focused monitor yet.
-        root.monitor = Hyprland.focusedMonitor?.name ?? (Quickshell.screens[0]?.name ?? "");
+        // Never a phone's monitor, which draws no switcher; the fallbacks for a
+        // Hyprland that has not reported a focused monitor yet are in Compositor.
+        root.monitor = Compositor.focusedDesktopName;
         root.active = true;
     }
 

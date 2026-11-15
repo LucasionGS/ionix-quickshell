@@ -26,6 +26,8 @@ Replaces waybar in [Ionix](https://github.com/LucasionGS/ionix-iso).
 - **Philips Hue** — opt-in. Finds and pairs a bridge from the bar, then gives every light
   on/off, brightness, colour and colour temperature, plus the same for all lights at once.
   Pin the ones you actually use; the panel opens on them.
+- **Phone layout** — a status strip, navigation bar, home screen and overview in place of the bar
+  on the virtual monitors Ionix Link makes for a phone.
 - **OSD** — volume and brightness, driven over IPC so the feedback is exact rather than polled.
 - **Project workspaces** — with the Ionix `ionix-project` CLI installed, a workspace's apps and
   layout can be saved under a name and opened again later on a free workspace. The name labels
@@ -297,6 +299,44 @@ in `config.json` swaps the previews for one still per screen and icon tiles. Key
 the arrows move, Enter shares, Esc cancels. If the picker cannot start, the stock
 `hyprland-share-picker` runs instead. Its output goes to the journal: `journalctl -t ionix-share-picker`.
 
+### Phone layout
+
+Ionix Link makes a virtual monitor named `IONIX-LINK-<n>` for a connected phone, and a pointer
+shell is wrong for a finger there. On a monitor whose name starts with `phone.prefix` the shell
+draws `phone/` instead of the bar and the rest of the desktop's per-screen chrome (dock, OSD,
+Alt+Tab, Task View, all-apps, shortcut list, pairing dialog); every other monitor is untouched.
+`Config.isPhoneScreen(screen)` is the one place that decides.
+
+- **Status strip** (top, `phone.stripHeight`): clock, notifications, network, volume and battery.
+  A tap or a pull down opens the status panel: toggles, brightness and volume, and the
+  notifications (flick one sideways to dismiss it).
+- **Navigation bar** (bottom, `phone.navHeight`): Back, Home, Overview, each a third of the width.
+- **Home screen**: every installed app as large tiles in a flickable grid, with a search field.
+  It shows on Home, and whenever the monitor's workspace has no window. An app opens on *that*
+  monitor's workspace, not wherever focus happens to be.
+- **Overview**: the monitor's windows as cards to flick through; tap one to open it, drag it up
+  or tap its cross to close it.
+- **Back** does the first that applies: closes the status panel, closes the overview, on the home
+  screen clears a search and then hides the home screen to reveal the app, else sends Escape to the
+  window on that monitor (it focuses the window and types the key with `wtype`). On an empty home
+  screen it does nothing.
+
+The three buttons are also IPC, by monitor name, and answer with what they did:
+
+```bash
+qs -c ionix ipc call phone back IONIX-LINK-1
+qs -c ionix ipc call phone home IONIX-LINK-1
+qs -c ionix ipc call phone overview IONIX-LINK-1    # a second call closes it
+qs -c ionix ipc call phone screens                  # the monitors that have a phone layout
+```
+
+A monitor with no phone layout (every monitor while `phone.enabled` is `false`) is answered with a
+string that starts `no phone layout on`, e.g. `no phone layout on IONIX-LINK-1`. That prefix is
+stable: `ionix-link` keys its fallback to the ordinary desktop on it, so don't reword it.
+
+Config keys (`phone` in `config.json`): `enabled` (off gives phone monitors the ordinary bar),
+`prefix`, `stripHeight` (28), `navHeight` (48) and `tileWidth` (104, the home grid's minimum tile).
+
 ### Tier 2 — `user.qml` (escape hatch)
 
 If `~/.config/quickshell/ionix/user.qml` exists it is loaded into the shell. Use it to add your own
@@ -344,6 +384,7 @@ qs -c ionix ipc call projects open           # start menu on its Projects page
 qs -c ionix ipc call projects saveDialog     # …with the cursor in the save field
 qs -c ionix ipc call projects load "Ionix"   # go to it if open, else open it
 qs -c ionix ipc call projects current        # the focused workspace's label
+qs -c ionix ipc call phone back IONIX-LINK-1 # the phone layout's Back; also home, overview (see "Phone layout")
 
 # the lock screen is its own instance, addressed by path
 qs -p /etc/xdg/quickshell/ionix/lock.qml ipc call lock status

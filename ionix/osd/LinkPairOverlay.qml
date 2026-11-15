@@ -26,7 +26,7 @@ PanelWindow {
     required property var modelData
     screen: root.modelData
 
-    readonly property bool showing: Link.pairOpen && Hyprland.focusedMonitor?.name === root.modelData.name
+    readonly property bool showing: Link.pairOpen && Compositor.focusedDesktopName === root.modelData.name
 
     readonly property bool codeView: Link.pendingCode !== null && Link.pairPhase === "waiting"
     readonly property int left: Link.pairSecondsLeft

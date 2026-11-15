@@ -251,6 +251,15 @@
     "iconSize": 72
   },
 
+  "phone": {
+    "_comment": "The touch layout (phone/) shown instead of the bar on the virtual monitors Ionix Link makes for a phone: a status strip, a navigation bar, a home screen and an overview. Driven over `qs -c ionix ipc call phone back|home|overview <output>`.",
+    "enabled": true,
+    "prefix": "IONIX-LINK-",
+    "stripHeight": 28,
+    "navHeight": 48,
+    "tileWidth": 104
+  },
+
   "idle": {
     "_comment": "Lock the screen after `minutes` without input, also on the settings page. Run by the hypridle.service user unit through bin/ionix-idle, which enables or disables it to match `enabled`. ~/.config/hypr/hypridle.conf, if you make one, replaces the generated config and so `minutes` too.",
     "enabled": true,

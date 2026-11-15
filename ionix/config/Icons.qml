@@ -60,6 +60,10 @@ Singleton {
     readonly property string history: "󰋚"
     readonly property string frequent: "󰈸"
     readonly property string window: "󰖯"
+    // The phone layout's navigation bar (phone/PhoneNav.qml): mdi home, and
+    // mdi window-restore, which is what an overview of stacked windows looks like.
+    readonly property string home: "󰋜"
+    readonly property string overview: "󰖲"
     // Screen-share picker: a whole monitor, part of one, and sharing itself.
     readonly property string monitor: "󰍹"
     readonly property string region: "󰆞"

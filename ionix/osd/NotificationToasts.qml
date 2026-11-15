@@ -34,12 +34,10 @@ PanelWindow {
         const want = Config.notifications.monitor ?? "";
         if (want !== "")
             return root.modelData.name === want;
-        const focused = Hyprland.focusedMonitor?.name;
-        // Hyprland may not have reported a focused monitor yet at startup; falling
-        // back to the first screen keeps an early notification from vanishing.
-        if (!focused)
-            return Quickshell.screens[0]?.name === root.modelData.name;
-        return focused === root.modelData.name;
+        // Never a phone's monitor (a touch there focuses it): Compositor answers with the
+        // last ordinary one, or the first when Hyprland has not reported a focus yet,
+        // which keeps an early notification from vanishing.
+        return Compositor.focusedDesktopName === root.modelData.name;
     }
 
     WlrLayershell.namespace: "ionix-notifications"

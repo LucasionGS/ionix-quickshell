@@ -27,13 +27,20 @@ Singleton {
     /**
      * Start `command` (an argv list) detached from the shell, in `workingDirectory` if given.
      * `name` labels the scope (`app-ionix-<name>-<random>.scope`); it defaults to the command's basename.
+     * `workspace`, when given, is the workspace its window is to open on: the start then goes
+     * through the compositor's own exec so that rule can be attached (see Compositor.execOnWorkspace).
      */
-    function run(command, workingDirectory, name) {
+    function run(command, workingDirectory, name, workspace) {
         if (!command || command.length === 0)
             return;
         const argv = Array.from(command);
+        const full = root.inUnit ? root.scoped(argv, name) : argv;
+        if (workspace !== undefined && workspace !== null) {
+            Compositor.execOnWorkspace(full, workspace, workingDirectory);
+            return;
+        }
         const context = {
-            command: root.inUnit ? root.scoped(argv, name) : argv
+            command: full
         };
         if (workingDirectory)
             context.workingDirectory = workingDirectory;
@@ -42,11 +49,12 @@ Singleton {
 
     /**
      * Start a desktop entry, or one of its actions, the way `execute()` would, but through `run`.
+     * `workspace` is as for `run`.
      */
-    function entry(entry, action) {
+    function entry(entry, action, workspace) {
         if (!entry)
             return;
-        root.run((action ?? entry).command, entry.workingDirectory, entry.id);
+        root.run((action ?? entry).command, entry.workingDirectory, entry.id, workspace);
     }
 
     function scoped(argv, name) {

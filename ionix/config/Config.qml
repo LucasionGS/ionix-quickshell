@@ -340,6 +340,21 @@ Singleton {
                 rows: 5,
                 iconSize: 72
             },
+            phone: {
+                // The touch layout (phone/) that replaces the bar and every other
+                // piece of per-screen desktop chrome on the virtual monitors Ionix
+                // Link makes for a phone. Off, those monitors get the ordinary bar.
+                enabled: true,
+                // A monitor whose name starts with this is a phone's.
+                prefix: "IONIX-LINK-",
+                // Thickness of the status strip along the top and the navigation
+                // bar along the bottom, in logical px. The bar's buttons are never
+                // narrower than a finger, which is what the 48 is for.
+                stripHeight: 28,
+                navHeight: 48,
+                // The home screen's app tiles are at least this wide.
+                tileWidth: 104
+            },
             idle: {
                 // Lock the screen after this long without input. services/Idle.qml
                 // turns these into hypridle's config.
@@ -489,6 +504,7 @@ Singleton {
     readonly property var taskView: data.taskView
     readonly property var dock: data.dock
     readonly property var appGrid: data.appGrid
+    readonly property var phone: data.phone
     readonly property var shortcuts: data.shortcuts
     readonly property var idle: data.idle
     readonly property var lock: data.lock
@@ -680,6 +696,16 @@ Singleton {
         root.settingsData = next;
         root.lastWritten = JSON.stringify(next, null, 2) + "\n";
         settingsFile.setText(root.lastWritten);
+    }
+
+    // Whether this is the virtual monitor Ionix Link made for a phone. The one place
+    // that decides: shell.qml keeps the desktop's per-screen chrome off these and
+    // puts phone/PhoneScreen on them instead. Takes a screen or a monitor name.
+    function isPhoneScreen(screen) {
+        const name = typeof screen === "string" ? screen : screen?.name;
+        if (root.phone.enabled === false || typeof name !== "string")
+            return false;
+        return name.startsWith(root.phone.prefix ?? "IONIX-LINK-");
     }
 
     // Whether a bar should be created for this screen.

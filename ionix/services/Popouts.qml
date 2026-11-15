@@ -32,8 +32,9 @@ Singleton {
         if (root.screen)
             return root.screen === forScreen;
         // Opened without a screen: show it on the focused monitor only, so an IPC
-        // call doesn't put the same panel on every display at once.
-        return Hyprland.focusedMonitor?.name === forScreen.name;
+        // call doesn't put the same panel on every display at once. A phone's monitor
+        // has no bar to host it, so it counts as the last ordinary one that was focused.
+        return Compositor.focusedDesktopName === forScreen.name;
     }
 
     function open(name, forScreen) {

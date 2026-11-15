@@ -181,11 +181,12 @@ Singleton {
 
     // ── Launching ───────────────────────────────────────────────────────────
 
-    function launch(entry) {
+    // `workspace`, when given, is where the app's window should open (see Launch.run).
+    function launch(entry, workspace) {
         if (!entry)
             return;
         StartState.recordLaunch(entry.id);
-        Launch.entry(entry);
+        Launch.entry(entry, null, workspace);
     }
 
     // The entry's own Actions= list, in the shape the menus want. Identical in

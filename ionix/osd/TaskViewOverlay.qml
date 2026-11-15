@@ -25,8 +25,8 @@ PanelWindow {
     required property var modelData
     screen: root.modelData
 
-    readonly property bool showing: TaskView.active && Hyprland.focusedMonitor?.name === root.modelData.name
-    readonly property int activeId: Hyprland.focusedMonitor?.activeWorkspace?.id ?? 1
+    readonly property bool showing: TaskView.active && Compositor.focusedDesktopName === root.modelData.name
+    readonly property int activeId: Compositor.focusedDesktopMonitor?.activeWorkspace?.id ?? 1
     readonly property var windows: Windows.toplevels.filter(t => t.workspace?.id === root.activeId && t.monitor?.name === root.modelData.name)
     readonly property var desktops: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === root.modelData.name).sort((a, b) => a.id - b.id)
 

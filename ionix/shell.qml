@@ -11,6 +11,7 @@ import Quickshell.Io
 import qs.config
 import qs.modules
 import qs.osd
+import qs.phone
 import qs.services
 
 ShellRoot {
@@ -27,9 +28,20 @@ ShellRoot {
         }
     }
 
+    // The monitors a phone is using (Ionix Link's virtual ones) get the touch layout of
+    // phone/ and none of the desktop's per-screen chrome below, which is built for a
+    // pointer and a keyboard. Everything else works on both kinds as before.
+    readonly property var desktopScreens: Quickshell.screens.filter(s => !Config.isPhoneScreen(s))
+
+    Variants {
+        model: Quickshell.screens.filter(s => Config.isPhoneScreen(s))
+
+        delegate: PhoneScreen {}
+    }
+
     // One bar per screen the config allows.
     Variants {
-        model: Quickshell.screens.filter(s => Config.wantsScreen(s.name))
+        model: root.desktopScreens.filter(s => Config.wantsScreen(s.name))
 
         delegate: Bar {}
     }
@@ -37,7 +49,7 @@ ShellRoot {
     // One OSD per screen — a PanelWindow lives on a single output, so sharing one
     // would pin the display to whichever monitor happened to be first.
     Variants {
-        model: Config.osd.enabled ? Quickshell.screens : []
+        model: Config.osd.enabled ? root.desktopScreens : []
 
         delegate: OsdWindow {}
     }
@@ -53,7 +65,7 @@ ShellRoot {
     // Alt+Tab switcher — one fullscreen overlay per screen, but only the screen
     // the session opened on ever shows it (see SwitcherOverlay).
     Variants {
-        model: Config.windowSwitcher.enabled ? Quickshell.screens : []
+        model: Config.windowSwitcher.enabled ? root.desktopScreens : []
 
         delegate: SwitcherOverlay {}
     }
@@ -61,21 +73,21 @@ ShellRoot {
     // Task View. Stays unmapped until something opens it (TaskViewButton, or
     // `qs ipc call taskview toggle`), so one per screen costs nothing otherwise.
     Variants {
-        model: Quickshell.screens
+        model: root.desktopScreens
 
         delegate: TaskViewOverlay {}
     }
 
     // The dock, where a theme or the user asks for one.
     Variants {
-        model: Config.dock.enabled ? Quickshell.screens.filter(s => Config.wantsScreen(s.name)) : []
+        model: Config.dock.enabled ? root.desktopScreens.filter(s => Config.wantsScreen(s.name)) : []
 
         delegate: DockWindow {}
     }
 
     // The all-apps overlay. Unmapped until something opens it.
     Variants {
-        model: Config.appGrid.enabled ? Quickshell.screens : []
+        model: Config.appGrid.enabled ? root.desktopScreens : []
 
         delegate: AppGridOverlay {}
     }
@@ -86,14 +98,14 @@ ShellRoot {
 
     // The shortcut list. Unmapped until something opens it.
     Variants {
-        model: Config.shortcuts.enabled ? Quickshell.screens : []
+        model: Config.shortcuts.enabled ? root.desktopScreens : []
 
         delegate: ShortcutsOverlay {}
     }
 
     // The phone pairing dialog. Unmapped until Link.pairOpen.
     Variants {
-        model: Quickshell.screens
+        model: root.desktopScreens
 
         delegate: LinkPairOverlay {}
     }
@@ -420,6 +432,26 @@ ShellRoot {
             if (!Link.available)
                 return "unavailable";
             return `${Link.running ? "running" : "stopped"} ${Link.connectedDevices.length}/${Link.devices.length} connected`;
+        }
+    }
+
+    // The phone layout, by monitor name (`qs -c ionix ipc call phone back IONIX-LINK-1`).
+    // Each does what the navigation bar's button does and answers with what it did, or
+    // why it could not, which is all a daemon that creates the monitors has to go on.
+    IpcHandler {
+        target: "phone"
+
+        function back(output: string): string {
+            return Phone.call("back", output);
+        }
+        function home(output: string): string {
+            return Phone.call("home", output);
+        }
+        function overview(output: string): string {
+            return Phone.call("overview", output);
+        }
+        function screens(): string {
+            return Phone.screens.map(s => s.name).join("\n");
         }
     }
 
