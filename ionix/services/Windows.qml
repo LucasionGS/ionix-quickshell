@@ -17,7 +17,17 @@ Singleton {
 
     // Empty (rather than broken) under a non-Hyprland compositor: the singleton
     // simply never populates, so the taskbar renders as zero items.
-    readonly property var toplevels: Hyprland.toplevels.values
+    readonly property var toplevels: Hyprland.toplevels.values.filter(t => !root.isPopup(t))
+
+    // Whether a window is really a menu: an untitled floating window. Steam's context
+    // menus (and other XWayland popups that are not override-redirect) are ordinary
+    // windows to Hyprland, so without this each open menu got a taskbar button with
+    // no icon. A window that only sets its title after mapping shows up once it does,
+    // since the title is read in the binding above. An untitled *tiled* window is
+    // kept, and an unknown float state counts as floating.
+    function isPopup(toplevel) {
+        return (toplevel?.title ?? "") === "" && toplevel?.lastIpcObject?.floating !== false;
+    }
 
     // Windows to show on a given screen: everything on this monitor, across all
     // of its workspaces. Set taskbar.currentWorkspaceOnly to narrow it to the

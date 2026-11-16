@@ -109,7 +109,7 @@ Singleton {
             // in Hyprland's IPC list unmapped and without a wlr handle —
             // activate() would no-op on those, so a card for one is a dead
             // button with a blank preview.
-            if (!t.wayland || t.lastIpcObject?.mapped === false)
+            if (!t.wayland || t.lastIpcObject?.mapped === false || Windows.isPopup(t))
                 return false;
             if (!only)
                 return true;
