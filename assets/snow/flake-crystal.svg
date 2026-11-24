@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-32 -32 64 64">
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+    <g id="arm">
+      <path d="M0 0V-27"/>
+      <path d="M0 -17L-7 -24M0 -17L7 -24"/>
+      <path d="M0 -8L-5 -13M0 -8L5 -13"/>
+    </g>
+    <use href="#arm" transform="rotate(60)"/>
+    <use href="#arm" transform="rotate(120)"/>
+    <use href="#arm" transform="rotate(180)"/>
+    <use href="#arm" transform="rotate(240)"/>
+    <use href="#arm" transform="rotate(300)"/>
+  </g>
+</svg>

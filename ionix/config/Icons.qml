@@ -72,6 +72,7 @@ Singleton {
     readonly property string dockWindow: "󱂬"
     readonly property string dockTop: "󱔓"
     readonly property string dockBottom: "󱂩"
+    readonly property string snowflake: "󰜗"
     readonly property string dockLeft: "󱂪"
     readonly property string dockRight: "󱂫"
     // Calendar integration — sign-in, sync status and the agenda rows.

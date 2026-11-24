@@ -21,6 +21,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.UPower
+import qs.components
 import qs.config
 import qs.services
 
@@ -60,6 +61,22 @@ Item {
         leaving: surface.leaving
         glowCentre: Qt.point(card.x + card.width / 2, card.y + card.height / 2)
         glowStrength: surface.entered && !surface.leaving ? 1 : 0
+    }
+
+    // Snow between the picture and the clock, where snow.lock asks for it. Behind a
+    // Loader so a lock without it builds no particle system at all.
+    Loader {
+        anchors.fill: parent
+        active: Config.snow.enabled === true && Config.snow.lock === true
+        opacity: surface.leaving ? 0 : 1
+
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.durSlow }
+        }
+
+        sourceComponent: Snowfall {
+            running: surface.awake
+        }
     }
 
     Item {

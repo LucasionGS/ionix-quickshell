@@ -29,6 +29,9 @@ Replaces waybar in [Ionix](https://github.com/LucasionGS/ionix-iso).
 - **Phone layout** — a status strip, navigation bar, home screen and overview in place of the bar
   on the virtual monitors Ionix Link makes for a phone.
 - **OSD** — volume and brightness, driven over IPC so the feedback is exact rather than polled.
+- **Snowfall** — opt-in, under any theme. Snow drifts down the desktop behind your windows and
+  across the lock screen, in three depths with a few spinning crystals in front. A switch on the
+  settings page; `snow.amount` and `snow.speed` in `config.json` make it lighter or heavier.
 - **Project workspaces** — with the Ionix `ionix-project` CLI installed, a workspace's apps and
   layout can be saved under a name and opened again later on a free workspace. The name labels
   the workspace in the bar and on the Alt+Tab cards, and the start menu gets a Projects page
@@ -336,6 +339,16 @@ stable: `ionix-link` keys its fallback to the ordinary desktop on it, so don't r
 
 Config keys (`phone` in `config.json`): `enabled` (off gives phone monitors the ordinary bar),
 `prefix`, `stripHeight` (28), `navHeight` (48) and `tileWidth` (104, the home grid's minimum tile).
+
+### Snowfall
+
+`snow.enabled` turns it on (the settings page's *Snowfall* switch), `snow.desktop` and `snow.lock`
+say where it falls, and `snow.amount` and `snow.speed` multiply the shipped density and fall speed.
+On the desktop it is a click-through layer surface between the wallpaper and the windows, named
+`snowfall` so that a compositor rule blurring `ionix-.*` layers does not blur behind every flake. It
+pauses behind a fullscreen window. It costs about 5% of a core per 1080p screen. A theme may tint
+the flakes with a `snow` colour in its `theme` block. The flake images are rendered from
+`assets/snow/`.
 
 ### Tier 2 — `user.qml` (escape hatch)
 

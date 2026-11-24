@@ -85,6 +85,13 @@ ShellRoot {
         delegate: DockWindow {}
     }
 
+    // Snow behind the windows, where a theme or the user turns it on.
+    Variants {
+        model: Config.snow.enabled && Config.snow.desktop ? root.desktopScreens : []
+
+        delegate: SnowWindow {}
+    }
+
     // The all-apps overlay. Unmapped until something opens it.
     Variants {
         model: Config.appGrid.enabled ? root.desktopScreens : []

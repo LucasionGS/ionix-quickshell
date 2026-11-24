@@ -416,6 +416,25 @@ Popout {
             ]
         },
         {
+            title: "Snow",
+            rows: [
+                {
+                    section: "snow",
+                    key: "enabled",
+                    glyph: Icons.snowflake,
+                    title: "Snowfall",
+                    subtitle: "Snow drifting down behind your windows"
+                },
+                {
+                    section: "snow",
+                    key: "lock",
+                    glyph: Icons.lock,
+                    title: "Snow on the lock screen",
+                    subtitle: "Also at the login screen, while Snowfall is on"
+                }
+            ]
+        },
+        {
             title: "Windows",
             rows: [
                 {

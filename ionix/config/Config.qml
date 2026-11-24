@@ -333,6 +333,17 @@ Singleton {
                 // After the apps, past a divider: { title, icon, glyph, command }.
                 trailing: []
             },
+            snow: {
+                // Snow falling, components/Snowfall.qml, on any theme. desktop puts
+                // it behind the windows (osd/SnowWindow.qml), lock on the lock screen
+                // and the greeter. amount and speed multiply the shipped density and
+                // fall speed; 0 amount is no snow at all.
+                enabled: false,
+                desktop: true,
+                lock: true,
+                amount: 1,
+                speed: 1
+            },
             appGrid: {
                 // The all-apps overlay, osd/AppGridOverlay.qml.
                 enabled: true,
@@ -505,6 +516,7 @@ Singleton {
     readonly property var dock: data.dock
     readonly property var appGrid: data.appGrid
     readonly property var phone: data.phone
+    readonly property var snow: data.snow
     readonly property var shortcuts: data.shortcuts
     readonly property var idle: data.idle
     readonly property var lock: data.lock

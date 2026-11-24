@@ -243,6 +243,15 @@
     "trailing": []
   },
 
+  "snow": {
+    "_comment": "Snow falling (components/Snowfall.qml), on any theme. desktop puts it behind the windows (osd/SnowWindow.qml), lock on the lock screen and the greeter. amount and speed multiply the shipped density and fall speed; 0 amount is no snow at all. The settings page's Snowfall switch is snow.enabled.",
+    "enabled": false,
+    "desktop": true,
+    "lock": true,
+    "amount": 1,
+    "speed": 1
+  },
+
   "appGrid": {
     "_comment": "Every installed app as pages of big icons over the desktop (osd/AppGridOverlay.qml), with a search field: from the dock, start.opens or `qs -c ionix ipc call appgrid toggle`.",
     "enabled": true,

@@ -31,6 +31,9 @@ Singleton {
     readonly property color red: c("red", "#e74c3c")
     readonly property color cyan: c("cyan", "#48dbfb")
     readonly property color link: c("link", "#7c3aed")
+    // The flakes of components/Snowfall.qml. White on every palette unless a theme
+    // wants its snow tinted.
+    readonly property color snow: c("snow", "#ffffff")
 
     // ── Derived surfaces ────────────────────────────────────────────────────
     // Glass convention (CLAUDE.md): heavy for bars, medium for drawers, light for
