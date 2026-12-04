@@ -285,7 +285,8 @@ Singleton {
                 timeout: 5000,      // ms a toast stays up; critical ones never expire
                 maxPopups: 3,
                 width: 380,
-                monitor: ""         // "" follows the focused monitor
+                monitor: "",        // "" follows the focused monitor
+                overFullscreen: false // toasts over a fullscreen window
             },
             osd: {
                 enabled: true,

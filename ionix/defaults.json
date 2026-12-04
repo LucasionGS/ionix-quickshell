@@ -221,7 +221,8 @@
     "timeout": 5000,
     "maxPopups": 3,
     "width": 380,
-    "monitor": ""
+    "monitor": "",
+    "overFullscreen": false
   },
 
   "osd": {

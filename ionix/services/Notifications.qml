@@ -14,6 +14,8 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.config
 
@@ -76,7 +78,7 @@ Singleton {
             if (!root.dnd)
                 Quickshell.execDetached(["sh", "-c", "command -v ionix-sounds >/dev/null && exec ionix-sounds play notification 2>/dev/null"]);
 
-            if (root.dnd || Config.notifications.popups === false)
+            if (root.dnd || Config.notifications.popups === false || root.covered)
                 return;
             // `transient` means "toast only, don't keep it around", but it still
             // gets a popup.
@@ -89,6 +91,84 @@ Singleton {
         interval: 30000
         repeat: true
         onTriggered: root.tick++
+    }
+
+    // ── Fullscreen ──────────────────────────────────────────────────────────
+    //
+    // No toast over a fullscreen window: the toasts are an Overlay layer, so over a
+    // game they caught the cursor, and a click meant for the game ran the toast's
+    // action and raised the app that sent it. What arrives meanwhile goes to the
+    // centre only, as under DND, and toasts already up are taken down when the
+    // screen goes fullscreen.
+    //
+    // A workspace's `hasfullscreen` is also true for a maximized window, which keeps
+    // the bar and is ordinary desktop use, so the mode is read from `hyprctl clients`
+    // (`fullscreen` is a bit set: 1 maximized, 2 fullscreen). Fake fullscreen, inside
+    // its tile, is neither.
+
+    // Ids of the workspaces holding a fullscreen window.
+    property var fullscreenWorkspaces: []
+
+    readonly property string targetName: (Config.notifications.monitor ?? "") !== "" ? Config.notifications.monitor : Compositor.focusedDesktopName
+    readonly property var targetWorkspace: Hyprland.monitors.values.find(m => m.name === root.targetName)?.activeWorkspace ?? null
+
+    // True while the screen toasts would show on is showing a fullscreen window.
+    readonly property bool covered: Config.notifications.overFullscreen !== true && (root.targetWorkspace?.hasFullscreen ?? false) && root.fullscreenWorkspaces.indexOf(root.targetWorkspace.id) !== -1
+
+    onCoveredChanged: {
+        if (root.covered)
+            root.hideAllPopups();
+    }
+
+    function refreshFullscreen() {
+        // Re-arming a running Process does nothing, so a burst of events coalesces
+        // and the last one is caught by the re-check when the read finishes.
+        if (fullscreenReader.running)
+            fullscreenReader.again = true;
+        else
+            fullscreenReader.running = true;
+    }
+
+    Process {
+        id: fullscreenReader
+
+        property bool again: false
+
+        command: ["hyprctl", "clients", "-j"]
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const ids = [];
+                    for (const client of JSON.parse(this.text)) {
+                        if ((client.fullscreen & 2) && ids.indexOf(client.workspace?.id) === -1)
+                            ids.push(client.workspace.id);
+                    }
+                    root.fullscreenWorkspaces = ids;
+                } catch (error) {
+                    console.warn("[notifications] could not read hyprctl clients:", error);
+                }
+            }
+        }
+
+        onExited: {
+            if (!fullscreenReader.again)
+                return;
+            fullscreenReader.again = false;
+            fullscreenReader.running = true;
+        }
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            // `fullscreen` fires when a window changes mode; one closing or moving
+            // to another workspace takes its fullscreen with it and says so only
+            // through its own event.
+            if (["fullscreen", "openwindow", "closewindow", "movewindowv2"].indexOf(event.name) !== -1)
+                root.refreshFullscreen();
+        }
     }
 
     // ── Popups ──────────────────────────────────────────────────────────────

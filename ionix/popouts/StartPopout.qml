@@ -310,6 +310,13 @@ Popout {
                     subtitle: "Toasts as notifications arrive"
                 },
                 {
+                    section: "notifications",
+                    key: "overFullscreen",
+                    glyph: Icons.monitor,
+                    title: "Popups over fullscreen apps",
+                    subtitle: "Off keeps games and videos clear; they still reach the centre"
+                },
+                {
                     section: "osd",
                     key: "enabled",
                     glyph: Icons.brightness,
